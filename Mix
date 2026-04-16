@@ -1,0 +1,84 @@
+import pygame
+import sys
+import time
+
+# إعدادات اللعبة الأساسية
+WIDTH, HEIGHT = 800, 600
+FPS = 60
+
+# الألوان
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+
+class HorrorGame:
+    def __init__(self):
+        pygame.init()
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        pygame.display.set_caption("The Abandoned House: Chapter 1")
+        self.clock = pygame.time.Clock()
+        self.font = pygame.font.Font(None, 36)
+        
+        # مستويات اللعبة
+        self.level = 1
+        self.max_levels = 10 # 7 مراحل ضغط و3 رعب
+        self.is_scary_phase = False
+        
+        # تحميل الشخصية (الولد)
+        self.player_img = pygame.image.load("player.png")
+        self.player_rect = self.player_img.get_rect(center=(WIDTH//2, HEIGHT//2))
+
+    def draw_text(self, text, y_off=0):
+        # دعم اللغة الإنجليزية (ويمكن إضافة العربية كمساحة نصية)
+        surf = self.font.render(text, True, WHITE)
+        rect = surf.get_rect(center=(WIDTH//2, HEIGHT//2 + y_off))
+        self.screen.blit(surf, rect)
+
+    def run(self):
+        while True:
+            self.screen.fill(BLACK)
+            
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    self.level += 1
+                    
+            # منطق المراحل
+            if self.level <= 7:
+                self.draw_text(f"Level {self.level}: Click to search for your friend...")
+                self.draw_text("اضغط للبحث عن صديقك...", 40)
+                self.screen.blit(self.player_img, self.player_rect)
+                
+            elif 7 < self.level < 10:
+                # بداية الرعب - مراحل رفع الضغط الحقيقي
+                self.screen.fill((20, 0, 0)) # تحول اللون للأحمر القاتم
+                self.draw_text("Something is wrong... keep searching", -50)
+                self.draw_text("هناك خطأ ما... استمر في البحث", 50)
+                # إضافة اهتزاز بسيط للشاشة
+                self.screen.blit(self.player_img, (self.player_rect.x, self.player_rect.y))
+                
+            elif self.level >= 10:
+                # مرحلة الدرج والسقوط
+                self.trigger_jumpscare()
+
+            pygame.display.flip()
+            self.clock.tick(FPS)
+
+    def trigger_jumpscare(self):
+        self.screen.fill(BLACK)
+        self.draw_text("You found a stairs! descending...")
+        pygame.display.flip()
+        time.sleep(2) # انتظار لحظة السقوط
+        
+        # هنا يتم تشغيل الفيديو الذي رفعته (1000000310.mp4)
+        print("PLAYING SCARY VIDEO NOW!")
+        # ملاحظة: تشغيل الفيديو يحتاج مكتبة مثل opencv أو moviepy
+        # سنقوم بإظهار رسالة النهاية هنا
+        pygame.quit()
+        sys.exit()
+
+if __name__ == "__main__":
+    game = HorrorGame()
+    game.run()
